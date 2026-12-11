@@ -1,0 +1,21 @@
+name: Verify one-liner
+
+on: [push, pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run program
+        run: |
+          sudo mkdir -p /output
+          sudo chmod 777 /output
+          python3 main.py
+          python3 one_liner.py
+      - name: Check entry file
+        run: |
+          python3 -c "from pathlib import Path; t = Path('/output/entry.txt').read_text(encoding='utf-8'); assert chr(10) not in t, 'entry has a newline'; assert 1 <= len(t) <= 140, len(t); print(len(t)); print(t)"
